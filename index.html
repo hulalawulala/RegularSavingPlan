@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Inflation &amp; Compounding Challenge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand" id="brandHome" role="button" tabindex="0" aria-label="Return to start">
+        <span class="brand-mark" aria-hidden="true">RM</span>
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="appTitle">Inflation &amp; Wealth Challenge</span>
+          <span class="brand-sub" data-i18n="appSubtitle">See why cash shrinks — and how small, long-term investing compounds</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn music-pill" id="topbarMusicBtn" aria-label="Toggle theme background music">
+          <span id="topbarMusicIcon">🎵</span>
+          <span class="music-pill-text" id="topbarMusicLabel" data-i18n="musicAuto">Music</span>
+        </button>
+        <button type="button" class="pill-btn lang-btn" id="langToggle" aria-label="Switch language">
+          <span id="langLabel">中文</span>
+        </button>
+        <button type="button" class="pill-btn settings-trigger" id="openSettingsBtn" aria-label="Open Settings Database">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span data-i18n="settingsBtn">Settings DB</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP -->
+    <main id="setupScreen" class="screen active">
+      <section class="setup-header">
+        <div>
+          <h1 class="page-title" data-i18n="setupTitle">Start with your salary</h1>
+          <p class="page-subtitle" data-i18n="setupSubtitle">Enter your monthly income and commitments.</p>
+        </div>
+        <div class="horizon-chip" id="setupHorizonChip" role="button" tabindex="0" title="Click to customize in Settings">
+          <span data-i18n="horizonLabel">Horizon:</span>
+          <strong id="setupYearsBadge">15 yrs</strong>
+          <span class="chip-edit">✎</span>
+        </div>
+      </section>
+
+      <section class="card salary-card">
+        <div class="field-header">
+          <label for="salaryInput" class="field-label-bold" data-i18n="monthlySalary">Monthly salary</label>
+          <span class="currency-tag" data-currency-label>RM</span>
+        </div>
+        <div class="salary-input-wrap">
+          <input type="number" id="salaryInput" class="salary-input" min="0" step="100" value="5000" inputmode="numeric" />
+        </div>
+
+        <div class="expenses-grid" id="setupExpensesGrid">
+          <!-- Dynamically rendered from Settings DB -->
+        </div>
+
+        <div class="cash-left-banner">
+          <div class="cash-left-row">
+            <span class="cash-left-title" data-i18n="monthlyCashLeft">Monthly cash left after expenses</span>
+            <span class="cash-left-amount" id="setupCashLeft">RM 2,300</span>
+          </div>
+          <p class="cash-left-note" data-i18n="cashLeftNote">
+            For this challenge, the remaining amount is held as cash in Scenario A (0% growth) vs invested with compounding in Scenario B.
+          </p>
+        </div>
+
+        <div class="rates-grid">
+          <div class="rate-field">
+            <label for="inflationInput" class="rate-label" data-i18n="annualInflation">Annual inflation assumption</label>
+            <div class="rate-input-box">
+              <input type="number" id="inflationInput" min="0" max="30" step="0.1" value="3" inputmode="decimal" />
+              <span class="rate-suffix" data-i18n="perYearSuffix">% / year</span>
+            </div>
+          </div>
+          <div class="rate-field">
+            <label for="returnInput" class="rate-label" data-i18n="illustrativeReturn">Illustrative investment return</label>
+            <div class="rate-input-box">
+              <input type="number" id="returnInput" min="0" max="30" step="0.1" value="4" inputmode="decimal" />
+              <span class="rate-suffix" data-i18n="perYearSuffix">% / year</span>
+            </div>
+          </div>
+          <div class="rate-field">
+            <label for="yearsInput" class="rate-label" data-i18n="challengeYears">Challenge duration</label>
+            <div class="rate-input-box">
+              <input type="number" id="yearsInput" min="1" max="50" step="1" value="15" inputmode="numeric" />
+              <span class="rate-suffix" data-i18n="yearsSuffix">years</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DECIDE SAVING & INVEST AMOUNT -->
+        <div class="allocation-box" id="allocationSection">
+          <div class="allocation-head">
+            <div>
+              <div class="allocation-title" data-i18n="allocateTitle">Decide your monthly saving &amp; invest split</div>
+              <div class="allocation-sub" id="allocateAvailableSub">From RM 2,300 monthly cash left</div>
+            </div>
+            <span class="allocation-ratio-badge" id="allocateRatioBadge">70% Invest / 30% Cash</span>
+          </div>
+
+          <div class="allocation-chips" id="allocationPresets">
+            <button type="button" class="alloc-chip" data-mode="100" data-i18n="alloc100">100% Invest</button>
+            <button type="button" class="alloc-chip active" data-mode="70" data-i18n="alloc70">70% Invest / 30% Cash</button>
+            <button type="button" class="alloc-chip" data-mode="50" data-i18n="alloc50">50% / 50%</button>
+            <button type="button" class="alloc-chip" data-mode="small150" data-i18n="allocSmall">Start Small (RM 150)</button>
+          </div>
+
+          <div class="allocation-slider-wrap">
+            <input type="range" id="investRatioSlider" min="0" max="100" step="1" value="70" aria-label="Percentage of monthly surplus invested" />
+            <div class="allocation-bar-labels">
+              <span id="allocSavePctLabel">Keep in Cash: 30%</span>
+              <span id="allocInvestPctLabel">Invest &amp; Compound: 70%</span>
+            </div>
+          </div>
+
+          <div class="allocation-inputs-grid">
+            <div class="alloc-input-card cash">
+              <label for="setupSaveInput" data-i18n="monthlySaveLabel">Save as Cash / month</label>
+              <div class="expense-input-box">
+                <span class="input-prefix" data-currency-label>RM</span>
+                <input type="number" id="setupSaveInput" min="0" step="50" value="690" inputmode="numeric" />
+              </div>
+              <small class="alloc-hint" data-i18n="saveCashHint">0% growth (eroded by inflation)</small>
+            </div>
+
+            <div class="alloc-input-card invest">
+              <label for="setupInvestInput" data-i18n="monthlyInvestLabel">Invest / month</label>
+              <div class="expense-input-box">
+                <span class="input-prefix" data-currency-label>RM</span>
+                <input type="number" id="setupInvestInput" min="0" step="50" value="1610" inputmode="numeric" />
+              </div>
+              <small class="alloc-hint teal" id="investReturnHint">Compounds at 4% / year</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer-actions">
+          <button type="button" class="primary-cta" id="startChallengeBtn">
+            <span data-i18n="startChallenge">Start the challenge</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="secondary-ghost-btn" id="jumpLearnBtn">
+            <span data-i18n="learnFirstBtn">What is inflation &amp; compounding?</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: SIMULATION STAGE -->
+    <main id="gameScreen" class="screen">
+      <div class="game-header">
+        <div class="year-counter">
+          <span class="year-big" id="gameYearBig">Year 0</span>
+          <span class="year-total" id="gameYearTotal">of 15</span>
+        </div>
+        <div class="game-header-pills">
+          <span class="info-pill" id="gameInflationPill">Inflation 3% / year</span>
+          <span class="info-pill accent" id="gameReturnPill">Return 4% / year</span>
+        </div>
+      </div>
+
+      <!-- Animated Stage -->
+      <section class="stage-card" id="stageContainer" data-phase="morning">
+        <div class="sky-layer">
+          <div class="stars" id="stageStars"></div>
+          <div class="celestial sun" id="stageSun" aria-hidden="true"></div>
+          <div class="celestial moon" id="stageMoon" aria-hidden="true"></div>
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="cloud cloud-3"></div>
+        </div>
+
+        <!-- Top Left HUD -->
+        <div class="stage-hud-left">
+          <div class="shift-badge" id="shiftBadge">
+            <span class="shift-icon" id="shiftIcon">🌅</span>
+            <span id="shiftText" data-i18n="phaseMorning">MORNING COMMUTE</span>
+          </div>
+          <div class="inflation-hud">
+            <div class="hud-label" data-i18n="everydayPricesRising">EVERYDAY PRICES RISING</div>
+            <div class="hud-value-row">
+              <span class="hud-percent" id="stagePriceRise">+0.0%</span>
+              <span class="hud-power-drop" id="stagePowerDrop">(-0.0% cash power)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right Floating Everyday Prices -->
+        <div class="stage-prices-stack" id="stagePricesStack">
+          <!-- Dynamically rendered everyday items -->
+        </div>
+
+        <!-- City Skyline & Ground -->
+        <div class="city-skyline" aria-hidden="true">
+          <div class="bldg b1"></div>
+          <div class="bldg b2"></div>
+          <div class="bldg b3"></div>
+          <div class="bldg b4"></div>
+        </div>
+
+        <div class="ground-layer">
+          <!-- HOME -->
+          <div class="building-wrap home-wrap" id="homeBuilding">
+            <div class="building-svg home-svg" aria-hidden="true">
+              <svg viewBox="0 0 100 95" width="84" height="80">
+                <polygon points="50,8 8,44 92,44" fill="#D95D43" stroke="#9B3926" stroke-width="2.5"/>
+                <rect x="67" y="14" width="11" height="20" rx="2" fill="#A9412E"/>
+                <rect x="18" y="44" width="64" height="44" rx="4" fill="#FDE8D7" stroke="#DFBFA7" stroke-width="2"/>
+                <rect x="41" y="56" width="18" height="32" rx="3" fill="#7D4E38"/>
+                <circle cx="55" cy="72" r="2" fill="#FBBF24"/>
+                <rect class="house-window" x="24" y="54" width="12" height="13" rx="2" fill="#93C5FD" stroke="#7899B8" stroke-width="1.5"/>
+                <rect class="house-window" x="64" y="54" width="12" height="13" rx="2" fill="#93C5FD" stroke="#7899B8" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <span class="building-pill" data-i18n="homePill">HOME</span>
+          </div>
+
+          <!-- Road & Center Pill -->
+          <div class="road-strip">
+            <div class="road-dashes"></div>
+            <div class="cycle-pill" id="cyclePill" data-i18n="commuteWorkRepeat">COMMUTE • WORK • REPEAT</div>
+          </div>
+
+          <!-- OFFICE (Gold Mining & Earning) -->
+          <div class="building-wrap office-wrap" id="officeBuilding">
+            <div class="gold-mining-badge" id="goldMiningBadge">
+              <span>⛏️</span> <span data-i18n="goldMiningBadge">GOLD MINING</span>
+            </div>
+            <div class="money-burst-layer" id="moneyBurstLayer" aria-hidden="true"></div>
+            <div class="building-svg office-svg" aria-hidden="true">
+              <svg viewBox="0 0 100 100" width="86" height="86">
+                <rect x="16" y="14" width="68" height="76" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+                <rect x="26" y="6" width="48" height="10" rx="3" fill="#64748B"/>
+                <!-- Windows -->
+                <rect class="office-window" x="24" y="23" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="43.5" y="23" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="63" y="23" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="24" y="40" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="43.5" y="40" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="63" y="40" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="24" y="57" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <rect class="office-window" x="63" y="57" width="13" height="11" rx="2" fill="#60A5FA"/>
+                <!-- Door -->
+                <rect x="42" y="67" width="16" height="23" rx="2" fill="#0F766E"/>
+              </svg>
+            </div>
+            <span class="building-pill" data-i18n="officePill">OFFICE</span>
+          </div>
+
+          <!-- Animated Worker Character -->
+          <div class="worker-actor" id="workerActor" data-state="at-home">
+            <div class="worker-status-bubble" id="workerBubble">💼</div>
+            <div class="worker-pickaxe" id="workerPickaxe" aria-hidden="true">⛏️</div>
+            <div class="worker-body">
+              <div class="worker-head">
+                <div class="worker-hair"></div>
+                <div class="worker-face">
+                  <span class="eye left"></span>
+                  <span class="eye right"></span>
+                  <span class="mouth"></span>
+                </div>
+              </div>
+              <div class="worker-torso">
+                <div class="worker-tie"></div>
+              </div>
+              <div class="worker-legs">
+                <span class="leg leg-l"></span>
+                <span class="leg leg-r"></span>
+              </div>
+              <div class="worker-briefcase" aria-hidden="true">💼</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Narrative & Music Row -->
+      <div class="stage-meta-row">
+        <p class="stage-caption" id="stageCaption" data-i18n="stageCaptionStart">A new day. Your living costs keep rising.</p>
+        <div class="audio-controls">
+          <button type="button" class="music-btn" id="musicToggleBtn">
+            <span id="musicIcon">🎵</span>
+            <span id="musicLabel" data-i18n="playMusic">Play background music</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <section class="progress-section">
+        <div class="progress-label-row">
+          <span id="progressYearsLabel">15 years of work</span>
+          <strong id="progressPercentLabel">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Live Stat Cards -->
+      <section class="live-stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="salaryPerMonth">Salary / month</div>
+          <div class="stat-value" id="liveSalary">RM 5,000</div>
+          <div class="stat-sub" id="liveSalarySub" data-i18n="staysUnchanged">Stays unchanged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="expensesPerMonth">Expenses / month</div>
+          <div class="stat-value" id="liveExpenses">RM 2,700</div>
+          <div class="stat-sub warn" data-i18n="risingWithPrices">Rising with prices</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="cashLeftPerMonth">Cash left / month</div>
+          <div class="stat-value" id="liveSurplus">RM 2,300</div>
+          <div class="stat-sub" id="liveSurplusSub" data-i18n="nominalAmount">Nominal amount</div>
+        </div>
+        <div class="stat-card highlight-card">
+          <div class="stat-label" data-i18n="accumulatedSoFar">Cash vs Invested</div>
+          <div class="stat-value-dual">
+            <span id="liveCashTotal">RM 0</span>
+            <span class="vs-sep">/</span>
+            <span class="inv-accent" id="liveInvTotal">RM 0</span>
+          </div>
+          <div class="stat-sub teal" id="liveCompoundSub" data-i18n="compoundBonusZero">+RM 0 compound growth</div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="game-actions">
+        <p class="tap-hint" id="tapHint" data-i18n="tapHintStart">Your journey starts here. Tap once to work for one year.</p>
+        <button type="button" class="primary-cta" id="workYearBtn">
+          <span aria-hidden="true">💼</span>
+          <span id="workYearBtnText">Tap to work — Year 1</span>
+        </button>
+        <div class="secondary-game-actions">
+          <button type="button" class="text-action-btn" id="autoPlayBtn">
+            <span aria-hidden="true">▶</span>
+            <span id="autoPlayLabel" data-i18n="autoPlay">Auto-play years</span>
+          </button>
+          <button type="button" class="text-action-btn" id="skipToResultsBtn">
+            <span aria-hidden="true">⏭</span>
+            <span data-i18n="skipResults">Jump to final results</span>
+          </button>
+          <button type="button" class="text-action-btn" id="resetGameBtn">
+            <span aria-hidden="true">↻</span>
+            <span data-i18n="startOver">Start over</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: RESULTS, COMPOUNDING & EDUCATION -->
+    <main id="resultsScreen" class="screen">
+      <div class="results-top-bar">
+        <div>
+          <span class="eyebrow-tag" id="resultsEyebrow">15-YEAR SIMULATION COMPLETE</span>
+          <h1 class="page-title" id="resultsHeadline">What happened to your money?</h1>
+        </div>
+        <div class="results-top-actions">
+          <button type="button" class="pill-btn" id="replayGameBtn">↻ <span data-i18n="replaySim">Replay simulation</span></button>
+          <button type="button" class="pill-btn" id="editAssumptionsBtn">✎ <span data-i18n="editAssumptions">Adjust numbers</span></button>
+        </div>
+      </div>
+
+      <!-- 1. INFLATION RESULT BANNER (Price Rise + Purchasing Power Drop %) -->
+      <section class="inflation-hero-card">
+        <div class="inflation-hero-grid">
+          <div class="inflation-metric">
+            <div class="metric-caption" id="priceRiseCaption">Price increase over 15 years</div>
+            <div class="metric-big red" id="resPriceRisePct">+55.8%</div>
+            <div class="metric-bar-track">
+              <div class="metric-bar-fill red" id="resPriceRiseBar" style="width: 55.8%"></div>
+            </div>
+            <p class="metric-explain" id="resPriceExplain">At 3% annual inflation, everyday goods cost 1.56× more.</p>
+          </div>
+
+          <div class="inflation-divider"></div>
+
+          <div class="inflation-metric">
+            <div class="metric-caption" id="powerDropCaption">Cash purchasing power drop</div>
+            <div class="metric-big amber" id="resPowerDropPct">-35.8%</div>
+            <div class="metric-bar-track">
+              <div class="metric-bar-fill amber" id="resPowerDropBar" style="width: 35.8%"></div>
+            </div>
+            <p class="metric-explain" id="resPowerExplain">Every RM 100 kept in cash now buys only RM 64.19 in today's goods.</p>
+          </div>
+        </div>
+
+        <!-- Everyday Basket Comparison -->
+        <div class="basket-compare-wrap">
+          <div class="basket-header">
+            <span class="basket-title" data-i18n="everydayBasketTitle">Everyday prices: Year 0 vs Final Year</span>
+            <span class="basket-sub" id="kopiPowerStat">RM 100 buys 33 Kopis today → 21 Kopis later</span>
+          </div>
+          <div class="basket-cards" id="basketCompareCards">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HOLD CASH VS ILLUSTRATIVE INVESTMENT -->
+      <section class="comparison-grid">
+        <div class="compare-card cash-card">
+          <div class="compare-badge">
+            <span>👛</span> <span data-i18n="holdCashLabel">HOLD CASH</span>
+          </div>
+          <div class="compare-sub" id="cashYearsSub">Your accumulated cash at Year 15</div>
+          <div class="compare-big" id="resCashNominal">RM 279,319</div>
+          <div class="compare-rows">
+            <div class="compare-row">
+              <span data-i18n="buyingPowerToday">Buying power in today's money</span>
+              <strong id="resCashReal">RM 179,284</strong>
+            </div>
+            <div class="compare-row loss">
+              <span data-i18n="purchasingPowerLost">Purchasing power eroded by inflation</span>
+              <strong id="resCashLoss">-RM 100,035 (-35.8%)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-card invest-card">
+          <div class="compare-badge teal">
+            <span>📈</span> <span data-i18n="investLabel">YOUR SAVE &amp; INVEST PLAN</span>
+          </div>
+          <div class="compare-sub" id="investRateSub">Your invested surplus at 4% p.a.</div>
+          <div class="compare-big teal" id="resInvNominal">RM 390,558</div>
+          <div class="compare-rows">
+            <div class="compare-row" id="resPlanSplitRow">
+              <span data-i18n="planSplitBreakdown">Cash savings + Invested</span>
+              <strong id="resPlanSplitVal">RM 0 + RM 390,558</strong>
+            </div>
+            <div class="compare-row">
+              <span data-i18n="buyingPowerToday">Buying power in today's money</span>
+              <strong class="teal" id="resInvReal">RM 250,685</strong>
+            </div>
+            <div class="compare-row gain">
+              <span data-i18n="compoundInterestEarned">Compound interest earned</span>
+              <strong class="teal" id="resCompoundEarned">+RM 111,239</strong>
+            </div>
+            <div class="compare-row gain">
+              <span data-i18n="realAdvantageVsCash">Real buying power advantage vs cash</span>
+              <strong class="teal" id="resRealAdvantage">+RM 71,401 (+39.8%)</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. COMPOUNDING INTEREST BREAKDOWN & INTERACTIVE CHART -->
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow" data-i18n="compoundingEyebrow">THE POWER OF COMPOUNDING INTEREST</span>
+            <h2 class="section-title" data-i18n="compoundingTitle">Principal vs Compound Growth Over Time</h2>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="dot dot-inv"></i><span data-i18n="legendInvNominal">Invested (Nominal)</span></span>
+            <span class="legend-item"><i class="dot dot-inv-real"></i><span data-i18n="legendInvReal">Invested (Real Power)</span></span>
+            <span class="legend-item"><i class="dot dot-cash"></i><span data-i18n="legendCashNominal">Cash (Nominal)</span></span>
+            <span class="legend-item"><i class="dot dot-cash-real"></i><span data-i18n="legendCashReal">Cash (Real Power)</span></span>
+          </div>
+        </div>
+
+        <!-- Stacked Snowball Bar -->
+        <div class="snowball-summary">
+          <div class="snowball-labels">
+            <span id="snowballPrincipalLabel">Your Contributions (Principal): RM 279,319 (71.5%)</span>
+            <span id="snowballInterestLabel">Compound Interest (Growth on Growth): RM 111,239 (28.5%)</span>
+          </div>
+          <div class="snowball-bar">
+            <div class="snowball-principal" id="snowballPrincipalBar" style="width: 71.5%"></div>
+            <div class="snowball-interest" id="snowballInterestBar" style="width: 28.5%"></div>
+          </div>
+        </div>
+
+        <!-- Interactive SVG Chart -->
+        <div class="chart-container">
+          <svg id="wealthChart" viewBox="0 0 760 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cash vs Investment Compounding Chart"></svg>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+        <p class="chart-hint" data-i18n="chartHint">Hover or tap any year on the chart to inspect cash vs compounding growth.</p>
+      </section>
+
+      <!-- 4. EDUCATION: WHAT IS INFLATION? -->
+      <section class="card edu-card inflation-edu">
+        <div class="edu-header">
+          <span class="edu-pill red" data-i18n="eduInflationPill">FINANCIAL LITERACY 101</span>
+          <h2 class="section-title" data-i18n="whatIsInflationTitle">What is Inflation? (And why idle cash shrinks)</h2>
+          <p class="edu-lead" data-i18n="whatIsInflationLead">
+            Inflation means prices rise steadily over time. The RM 100 note in your wallet keeps the same number printed on it, but each year it buys fewer groceries, fewer cups of Kopi, and less rent.
+          </p>
+        </div>
+
+        <div class="time-machine-box">
+          <div class="tm-controls">
+            <label for="tmYearSlider" class="tm-label">
+              <span data-i18n="tmPrompt">Slide through time to watch RM 100 lose buying power:</span>
+              <strong id="tmYearValue">Year 15</strong>
+            </label>
+            <input type="range" id="tmYearSlider" min="0" max="35" value="15" />
+          </div>
+
+          <div class="tm-visual-grid">
+            <div class="tm-bill-card">
+              <div class="tm-bill-label" data-i18n="tmNominalBill">Face value in your wallet</div>
+              <div class="tm-bill-amount" id="tmNominalText">RM 100.00</div>
+              <div class="tm-bill-sub" data-i18n="tmNumberSame">The number never changes</div>
+            </div>
+            <div class="tm-arrow">→</div>
+            <div class="tm-bill-card real">
+              <div class="tm-bill-label" data-i18n="tmRealBill">Actual buying power left</div>
+              <div class="tm-bill-amount red" id="tmRealText">RM 64.19</div>
+              <div class="tm-bill-bar">
+                <div class="tm-bill-bar-fill" id="tmRealBar" style="width: 64.19%"></div>
+              </div>
+              <div class="tm-bill-sub" id="tmLostText">35.8% buying power erased</div>
+            </div>
+            <div class="tm-kopi-card">
+              <div class="tm-bill-label" data-i18n="tmKopiLabel">Cups of Kopi RM 100 buys</div>
+              <div class="tm-kopi-count" id="tmKopiCount">21 cups</div>
+              <div class="tm-kopi-icons" id="tmKopiIcons" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. EDUCATION: START SMALL, STAY INVESTED LONG TERM -->
+      <section class="card edu-card small-investor-edu">
+        <div class="edu-header">
+          <span class="edu-pill teal" data-i18n="eduSmallPill">START WITH LITTLE MONEY • STAY LONG TERM</span>
+          <h2 class="section-title" data-i18n="smallInvestorTitle">You don't need big money to invest — you need time</h2>
+          <p class="edu-lead" data-i18n="smallInvestorLead">
+            Many people wait until they "have enough money" to invest. By waiting, they miss the most powerful ingredient of compounding: <strong>time</strong>. Even a small monthly amount—like skipping 1 Kopi a day—grows exponentially when invested consistently for the long term.
+          </p>
+        </div>
+
+        <div class="small-sim-controls">
+          <div class="preset-chips" id="smallAmountPresets">
+            <button type="button" class="preset-chip" data-amt="50">RM 50 / mo</button>
+            <button type="button" class="preset-chip active" data-amt="150">RM 150 / mo (1 Kopi/day)</button>
+            <button type="button" class="preset-chip" data-amt="300">RM 300 / mo</button>
+            <button type="button" class="preset-chip" data-amt="500">RM 500 / mo</button>
+          </div>
+
+          <div class="small-sliders-grid">
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="smallMonthlySlider" data-i18n="smallMonthlyLabel">Monthly investment (small amount)</label>
+                <strong id="smallMonthlyVal">RM 150 / mo</strong>
+              </div>
+              <input type="range" id="smallMonthlySlider" min="20" max="1000" step="10" value="150" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="smallYearsSlider" data-i18n="smallYearsLabel">Years stayed invested</label>
+                <strong id="smallYearsVal">25 years</strong>
+              </div>
+              <input type="range" id="smallYearsSlider" min="5" max="40" step="1" value="25" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="smallReturnSlider" data-i18n="smallReturnLabel">Illustrative annual return (compounded monthly)</label>
+                <strong id="smallReturnVal">6.0% / yr</strong>
+              </div>
+              <input type="range" id="smallReturnSlider" min="2" max="12" step="0.5" value="6" />
+            </div>
+          </div>
+        </div>
+
+        <div class="small-results-grid">
+          <div class="small-stat">
+            <span class="small-stat-label" data-i18n="totalOutOfPocket">Total you put in (Principal)</span>
+            <strong class="small-stat-num" id="smallPrincipalOut">RM 45,000</strong>
+          </div>
+          <div class="small-stat">
+            <span class="small-stat-label" data-i18n="compoundGrowthLabel">Free compound growth earned</span>
+            <strong class="small-stat-num teal" id="smallInterestOut">+RM 58,949</strong>
+          </div>
+          <div class="small-stat highlight">
+            <span class="small-stat-label" data-i18n="finalNestEggLabel">Final portfolio value</span>
+            <strong class="small-stat-num teal" id="smallTotalOut">RM 103,949</strong>
+            <span class="small-stat-sub" id="smallRealOut">Real buying power: RM 49,647 (beats 3% inflation!)</span>
+          </div>
+        </div>
+
+        <!-- Cost of Waiting / Start Early Comparison -->
+        <div class="waiting-compare-box">
+          <div class="waiting-title" data-i18n="costOfWaitingTitle">Why staying invested early beats waiting for "more money"</div>
+          <div class="waiting-bars" id="waitingBars">
+            <div class="wait-row">
+              <div class="wait-info">
+                <span class="wait-name" id="waitEarlyLabel">Start today (RM 150/mo for 25 yrs)</span>
+                <strong class="teal" id="waitEarlyVal">RM 103,949</strong>
+              </div>
+              <div class="wait-track"><div class="wait-fill teal" id="waitEarlyBar" style="width: 100%"></div></div>
+            </div>
+            <div class="wait-row">
+              <div class="wait-info">
+                <span class="wait-name" id="waitLateLabel">Wait 5 years (RM 150/mo for 20 yrs)</span>
+                <strong class="amber" id="waitLateVal">RM 69,306</strong>
+              </div>
+              <div class="wait-track"><div class="wait-fill amber" id="waitLateBar" style="width: 66.7%"></div></div>
+            </div>
+          </div>
+          <p class="waiting-note" id="waitingCostNote">
+            Waiting just 5 years shrinks your final compounding result by RM 34,643 — even though you only skipped RM 9,000 of contributions!
+          </p>
+        </div>
+
+        <!-- 3 Actionable Principles -->
+        <div class="principles-grid">
+          <div class="principle-item">
+            <span class="p-num">1</span>
+            <div>
+              <h3 data-i18n="p1Title">Build a 3–6 month cash buffer</h3>
+              <p data-i18n="p1Desc">Keep emergency cash liquid so unexpected bills never force you to sell investments early.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <span class="p-num">2</span>
+            <div>
+              <h3 data-i18n="p2Title">Invest small, automate monthly</h3>
+              <p data-i18n="p2Desc">Dollar-cost averaging (DCA) with even RM 50–RM 150/month builds discipline and smooths market ups and downs.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <span class="p-num">3</span>
+            <div>
+              <h3 data-i18n="p3Title">Let compounding work over decades</h3>
+              <p data-i18n="p3Desc">In early years growth looks slow; after Year 10–15, your returns start earning returns of their own.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disclaimer & Final Takeaway -->
+      <div class="disclaimer-box">
+        <span class="info-i" aria-hidden="true">i</span>
+        <p id="disclaimerText" data-i18n="disclaimerCopy">
+          Illustration only. Assumes a constant 4% annual investment return and 3% inflation. Investment returns fluctuate and are not guaranteed. Actual returns are affected by market performance, fees, and charges. This is educational and not financial advice.
+        </p>
+      </div>
+
+      <section class="takeaway-footer">
+        <span class="eyebrow-tag" data-i18n="takeawayEyebrow">THE FINANCIAL PLANNING TAKEAWAY</span>
+        <h2 class="takeaway-heading" data-i18n="takeawayHeading">Don't let all your future goals rely on cash alone.</h2>
+        <p class="takeaway-body" data-i18n="takeawayBody">
+          Keep an appropriate emergency fund. For longer-term goals, start with whatever small amount you can afford and stay consistently invested in diversified assets such as index funds, unit trusts, or ETFs, matched to your time horizon and risk tolerance.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS DATABASE MODAL / DRAWER (Mobile & Desktop Responsive) -->
+  <div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle" data-i18n="settingsDbTitle">Settings Database</h2>
+          <p class="modal-sub" data-i18n="settingsDbSub">Customize years, everyday item prices, salary, expenses, inflation &amp; investment assumptions. Saved automatically.</p>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- Mobile-friendly scrollable tabs -->
+      <div class="settings-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="general" role="tab" aria-selected="true" data-i18n="tabGeneral">Rates &amp; Years</button>
+        <button type="button" class="tab-btn" data-tab="prices" role="tab" aria-selected="false" data-i18n="tabPrices">Milk, Kopi &amp; Rent</button>
+        <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-selected="false" data-i18n="tabBudget">Salary &amp; Expenses</button>
+        <button type="button" class="tab-btn" data-tab="presets" role="tab" aria-selected="false" data-i18n="tabPresets">Presets &amp; Data</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: GENERAL / RATES & YEARS -->
+        <div class="tab-pane active" data-pane="general">
+          <div class="db-grid">
+            <div class="db-field">
+              <label for="dbYears" data-i18n="dbYearsLabel">Simulation Years (1–50)</label>
+              <input type="number" id="dbYears" min="1" max="50" step="1" />
+            </div>
+            <div class="db-field">
+              <label for="dbCurrency" data-i18n="dbCurrencyLabel">Currency Symbol</label>
+              <input type="text" id="dbCurrency" maxlength="5" placeholder="RM" />
+            </div>
+            <div class="db-field">
+              <label for="dbInflation" data-i18n="dbInflationLabel">Annual Inflation Rate (%)</label>
+              <input type="number" id="dbInflation" min="0" max="30" step="0.1" />
+            </div>
+            <div class="db-field">
+              <label for="dbReturn" data-i18n="dbReturnLabel">Investment Return Assumption (% / yr)</label>
+              <input type="number" id="dbReturn" min="0" max="30" step="0.1" />
+            </div>
+            <div class="db-field">
+              <label for="dbSalaryGrowth" data-i18n="dbSalaryGrowthLabel">Annual Salary Increment (% / yr)</label>
+              <input type="number" id="dbSalaryGrowth" min="0" max="20" step="0.5" />
+              <small class="field-hint" data-i18n="dbSalaryGrowthHint">Set 0% to see how fixed pay gets squeezed by inflation.</small>
+            </div>
+            <div class="db-field">
+              <label for="dbCompounding" data-i18n="dbCompoundingLabel">Compounding Frequency</label>
+              <select id="dbCompounding">
+                <option value="annual" data-i18n="compAnnual">Annual (End of year)</option>
+                <option value="monthly" data-i18n="compMonthly">Monthly (12× per year)</option>
+              </select>
+            </div>
+            <div class="db-field">
+              <label for="dbAnimSpeed" data-i18n="dbSpeedLabel">Office &amp; Day/Night Animation Speed</label>
+              <select id="dbAnimSpeed">
+                <option value="normal" data-i18n="speedNormal">Normal (Detailed commute &amp; work)</option>
+                <option value="fast" data-i18n="speedFast">Fast (Snappy cycle)</option>
+              </select>
+            </div>
+            <div class="db-field" style="justify-content: flex-end;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="dbAutoPlayMusic" />
+                <span data-i18n="dbAutoPlayMusicLabel">Auto-play theme background music</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EVERYDAY PRICES (MILK, KOPI, RENT + CUSTOM) -->
+        <div class="tab-pane" data-pane="prices">
+          <div class="pane-toolbar">
+            <p class="pane-desc" data-i18n="dbPricesDesc">Edit everyday items shown on the office stage and inflation basket.</p>
+            <button type="button" class="add-row-btn" id="addPriceItemBtn">+ <span data-i18n="addItem">Add item</span></button>
+          </div>
+          <div class="db-list" id="dbPricesList">
+            <!-- Rendered dynamically -->
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="dbSyncRent" />
+            <span data-i18n="syncRentLabel">Sync "Rent" stage price with Accommodation expense</span>
+          </label>
+        </div>
+
+        <!-- TAB 3: SALARY & EXPENSE CATEGORIES -->
+        <div class="tab-pane" data-pane="budget">
+          <div class="db-field full">
+            <label for="dbSalary" data-i18n="dbSalaryLabel">Monthly Salary</label>
+            <input type="number" id="dbSalary" min="0" step="100" />
+          </div>
+          <div class="pane-toolbar">
+            <p class="pane-desc" data-i18n="dbExpensesDesc">Monthly expense categories (grow with inflation each year).</p>
+            <button type="button" class="add-row-btn" id="addExpenseItemBtn">+ <span data-i18n="addExpense">Add expense</span></button>
+          </div>
+          <div class="db-list" id="dbExpensesList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- TAB 4: PRESETS & DATABASE EXPORT/RESET -->
+        <div class="tab-pane" data-pane="presets">
+          <p class="pane-desc" data-i18n="presetsDesc">Load a quick educational scenario or manage your saved database.</p>
+          <div class="presets-grid">
+            <button type="button" class="preset-box" data-preset="default">
+              <strong>Malaysia Baseline (15 yrs)</strong>
+              <span>3% inflation • 4% return • RM 5,000 salary</span>
+            </button>
+            <button type="button" class="preset-box" data-preset="highInflation">
+              <strong>High Inflation Stress Test</strong>
+              <span>5.5% inflation • 4% return • 15 yrs</span>
+            </button>
+            <button type="button" class="preset-box" data-preset="longTerm">
+              <strong>Long-Term Compounding (30 yrs)</strong>
+              <span>3% inflation • 7% return • 30 yrs</span>
+            </button>
+            <button type="button" class="preset-box" data-preset="smallSaver">
+              <strong>Fresh Grad / Small Surplus</strong>
+              <span>RM 3,000 salary • RM 450/mo surplus • 25 yrs @ 6%</span>
+            </button>
+          </div>
+
+          <div class="db-io-actions">
+            <button type="button" class="pill-btn" id="exportDbBtn">⬇ <span data-i18n="exportDb">Export JSON</span></button>
+            <button type="button" class="pill-btn" id="importDbBtn">⬆ <span data-i18n="importDb">Import JSON</span></button>
+            <input type="file" id="importDbFile" accept="application/json" hidden />
+            <button type="button" class="pill-btn danger" id="resetDbBtn">↺ <span data-i18n="resetDb">Reset all defaults</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="save-status" id="dbSaveStatus" data-i18n="savedLocally">Saved to local database</span>
+        <button type="button" class="primary-cta compact" id="applySettingsBtn" data-i18n="applyClose">Save &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
